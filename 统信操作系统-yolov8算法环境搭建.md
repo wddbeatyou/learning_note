@@ -41,6 +41,38 @@
 安装网址：https://www.hiascend.com/document/detail/zh/mindsdk/72rc1/vision/visionug/mxvisionug_0008.html
 ```
 
+```
+python的安装：
+    sudo yum groupinstall "Development Tools" -y
+    sudo yum install -y zlib-devel bzip2-devel openssl-devel ncurses-devel sqlite-devel readline-devel tk-devel gdbm-devel libpcap-devel xz-devel libffi-devel
+    
+    # 下载 Python 3.9.19 源码包
+	wget https://www.python.org/ftp/python/3.9.19/Python-3.9.19.tgz
+	
+	tar -zxvf Python-3.9.19.tgz --no-same-owner
+	cd Python-3.9.19
+	
+	./configure --prefix=/usr/local/python3.9.19 --enable-shared
+	
+	# 使用所有 CPU 核心加快编译速度，-j8 表示8核，请根据你服务器CPU核心数调整
+    make -j8
+    sudo make install
+	
+	sudo cp /usr/local/python3.9.19/lib/libpython3.9.so.1.0 /usr/lib/
+	
+	# 切换到 alg 用户
+	su alg
+	# 添加环境变量：
+	vim ~/.bashrc 
+	在.bashrc 文件中添加：
+        export LD_LIBRARY_PATH=/usr/local/python3.9.19/lib:$LD_LIBRARY_PATH
+        export PATH=/usr/local/python3.9.19/bin:$PATH
+	
+	source ~/.bashrc
+	
+
+```
+
 <img src="C:\Users\DELL\AppData\Roaming\Typora\typora-user-images\image-20260515092236465.png" alt="image-20260515092236465" style="zoom:50%;" />
 
 ### 四、安装Vision SDK
@@ -62,12 +94,25 @@
 
 
 ```
-dnf install -y eigen3-devel
-yum install mysql-server -y
-yum install mysql-devel -y
+sudo dnf install ffmpeg -y
+sudo dnf install -y eigen3-devel
+sudo yum install mysql-server -y
+sudo yum install mysql-devel -y
 ```
 
+### 五、安装eigen3（只针对麒麟系统）
 
+```
+下载：https://gitlab.com/libeigen/eigen/-/archive/3.4.0/eigen-3.4.0.tar.gz
+解压：
+	tar -xvf eigen-3.4.0.tar.gz
+	mv eigen-3.4.0 eigen3
+源码编译：
+	cd eigen
+    mkdir build && cd build
+    cmake .. -DCMAKE_INSTALL_PREFIX=/usr/local
+    sudo cmake --install .
+```
 
 
 

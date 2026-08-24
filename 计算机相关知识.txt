@@ -84,6 +84,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends <package>
 3.编写Dockerfile
 4.生成镜像
 	docker build -t 镜像名 .
+	docker build --target runtime -t suitcase_detect:latest .
 5.运行镜像和停止容器
 方式一：编写yml文件，使用docker compose方式管理
 前台运行：docker compose up
@@ -219,35 +220,5 @@ curl -X POST "http://127.0.0.1:8080/index/api/addStreamProxy" \
 
 十、C++模型转换
 命令：/usr/src/tensorrt/bin/trtexec --onnx=best.onnx --saveEngine=best.engine
-
-十一、C++服务
-sudo nano /etc/systemd/system/yolov8_bytetrack.service
-
-例子：
-	[Unit]
-	Description=YOLOv8 ByteTrack Object Tracking Service
-	After=network.target
-
-	[Service]
-	Type=simple
-	User=your_username  # 替换为你的用户名
-	WorkingDirectory=/path/to/your/project  # 替换为项目目录
-	ExecStart=/path/to/your/project/build/yolov8_bytetrack [your_arguments]  # 替换为可执行文件路径和参数
-	Restart=always
-	RestartSec=10
-	StandardOutput=syslog
-	StandardError=syslog
-	SyslogIdentifier=yolov8_bytetrack
-
-	[Install]
-	WantedBy=multi-user.target
-	
-sudo systemctl daemon-reload
-sudo systemctl enable mediamtx
-sudo systemctl start mediamtx
-sudo systemctl restart mediamtx
-sudo systemctl status mediamtx
-sudo systemctl stop mediamtx
-sudo systemctl disable mediamtx
 
 
