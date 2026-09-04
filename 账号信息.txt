@@ -27,9 +27,6 @@ teambition：
 账号：DLL
 密码：35122
 
-账号：wdd
-密码：930817
-
 github
 账号：wddbeatyou
 密码：wdd930817
