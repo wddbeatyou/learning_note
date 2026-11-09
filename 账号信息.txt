@@ -29,7 +29,7 @@ teambition：
 
 github
 账号：wddbeatyou
-密码：wdd930817
+密码：zxh941112
 
 远程ip地址
 账号：alg
@@ -88,7 +88,9 @@ Vware：
 账号：1695100164@qq.com
 密码：Wdd@930817
 
-
+nvidia-deepstream
+账号：1695100164@qq.com
+密码：wdd@930817
 
 
 

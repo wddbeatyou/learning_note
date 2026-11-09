@@ -39,6 +39,8 @@ sudo pip3 install ninja
 mkdir project && cd project/
 
 git clone https://github.com/GNOME/glib.git
+或
+git clone https://gitlab.gnome.org/GNOME/glib.git
 cd glib
 git checkout 2.76.6
 sudo meson build --prefix=/usr
@@ -67,10 +69,12 @@ libjansson4 \
 libyaml-cpp-dev
 ```
 
-#### 3.3 安装librdkafka
+#### 3.3 安装librdkafka（可选）
 
 ```
 git clone https://github.com/confluentinc/librdkafka.git
+或者
+git clone https://github.com/apache/kafka.git
 cd librdkafka
 git checkout tags/v2.2.0
 ./configure --enable-ssl

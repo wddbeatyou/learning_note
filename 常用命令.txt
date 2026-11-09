@@ -90,6 +90,9 @@
 	docker build --network=host --no-cache -t form_ocr_helmet_vest__detect_server:latest .
 	--network=host：构建时容器不使用独立网络，直接用宿主机的网络栈，此时容器内的 DNS 会自动继承宿主机的解析能力（你之前测试宿主机能正常访问清华源，因此这里能正常解析）。
 	--no-cache：清除之前的缓存，确保新的构建逻辑生效。
+	
+	麒麟服务器上构建镜像：
+	docker build --target runtime -t suitcase_wheelchair_stroller_detect:latest .
 
 
 6.定时重启服务器
@@ -121,7 +124,7 @@
 
 
 8.onnx转换成om：
-	atc --model=head_station_20260818.onnx   --framework=5     --output=head_station_20260818     --input_shape="images:-1,3,640,640"     --dynamic_batch_size="1,2,4,8,16,32,48,64"     --input_format=NCHW     --soc_version=Ascend310P3     --insert_op_conf=aipp_yuv_hardware.cfg     --precision_mode=allow_mix_precision
+	atc --model=people.onnx   --framework=5     --output=people     --input_shape="input:-1,3,640,640"     --dynamic_batch_size="1,2,4,8,16,32,48,64"     --input_format=NCHW     --soc_version=Ascend310P3     --insert_op_conf=aipp_yuv_hardware.cfg     --precision_mode=allow_mix_precision
 	
 	atc --model=head_station_20260812.onnx \
     --framework=5 \
@@ -137,7 +140,7 @@
 
 9.修改防火墙，开发某个端口
 	# 添加 8554/tcp 端口到 public 区域（永久生效）
-	firewall-cmd --zone=public --add-port=8554/tcp --permanent
+	firewall-cmd --zone=public --add-port=18080/tcp --permanent
 
 	# 重载防火墙配置使其生效
 	firewall-cmd --reload
@@ -146,24 +149,49 @@
 	firewall-cmd --zone=public --list-ports
 
 10.搭建kafka服务
-	1）docker pull confluentinc/cp-zookeeper:7.6.1
-	
-	2）docker network create kafka-net
+	# 1. 拉镜像（Kafka 镜像也要拉）
+	docker pull confluentinc/cp-zookeeper:7.6.1
+	docker pull confluentinc/cp-kafka:7.6.1
 
-	3）docker run -d --name=zookeeper --network=kafka-net \
-		-e ZOOKEEPER_CLIENT_PORT=2181 \
-		-e ZOOKEEPER_TICK_TIME=2000 \
-		confluentinc/cp-zookeeper:7.6.1
+	# 2. 创建网络
+	docker network create kafka-net
 
-	4）docker exec -it kafka kafka-topics --create \
-		--topic test-topic \
-		--bootstrap-server localhost:9093 \
-		--partitions 1 \
-		--replication-factor 1
+	# 3. 启动 Zookeeper
+	docker run -d --name=zookeeper --network=kafka-net \
+	  -e ZOOKEEPER_CLIENT_PORT=2181 \
+	  -e ZOOKEEPER_TICK_TIME=2000 \
+	  confluentinc/cp-zookeeper:7.6.1
 
-	5）docker exec -it kafka kafka-console-producer --broker-list localhost:9093 --topic test-topic
+	# 4. 启动 Kafka
+	docker run -d \
+	  --name kafka \
+	  --network kafka-net \
+	  -p 9092:9092 \
+	  -e KAFKA_BROKER_ID=1 \
+	  -e KAFKA_ZOOKEEPER_CONNECT=zookeeper:2181 \
+	  -e KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://localhost:9092 \
+	  -e KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1 \
+	  -e KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1 \
+	  -e KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1 \
+	  confluentinc/cp-kafka:7.6.1
 
-	6）docker exec -it kafka kafka-console-consumer --bootstrap-server localhost:9093 --topic test-topic --from-beginning
+	# 5. 建 topic
+	docker exec -it kafka kafka-topics --create \
+	  --topic test-topic \
+	  --bootstrap-server localhost:9092 \
+	  --partitions 1 \
+	  --replication-factor 1
+
+	# 6. 生产者
+	docker exec -it kafka kafka-console-producer \
+	  --bootstrap-server localhost:9092 \
+	  --topic test-topic
+
+	# 7. 消费者（另开终端）
+	获取历史数据：
+		docker exec -it kafka kafka-console-consumer --bootstrap-server localhost:9092 --topic test-topic --from-beginning
+	获取实时数据：
+		docker exec -it kafka kafka-console-consumer --bootstrap-server localhost:9092 --topic area_intrusion_detect_results
 
 11.ffmpeg相关测试
 	# 在Jetson上测试源流稳定性
@@ -184,7 +212,7 @@
 		-d "secret=123456" \
 		-d "vhost=__defaultVhost__" \
 		-d "app=live" \
-		-d "stream=stream4" \
+		-d "stream=stream1" \
 		-d "url=rtsp://admin:supconit123@172.20.31.152:554/cam/realmonitor?channel=1&subtype=0"
 	
 	ffmpeg -re -stream_loop -1 -i /home/supcon/alg/wdd/test_server/station_video/video_dir/41_wenhainanlu_xiaxingtou.mp4 \
