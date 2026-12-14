@@ -140,7 +140,7 @@
 
 9.修改防火墙，开发某个端口
 	# 添加 8554/tcp 端口到 public 区域（永久生效）
-	firewall-cmd --zone=public --add-port=18080/tcp --permanent
+	firewall-cmd --zone=public --add-port=8100/tcp --permanent
 
 	# 重载防火墙配置使其生效
 	firewall-cmd --reload
@@ -222,7 +222,17 @@
         -c:a aac \
         -f rtsp "rtsp://172.20.31.9:8554/live/v1"
 
-
+	docker run -d \
+	  --name zlmediakit \
+	  -p 1935:1935 \
+	  -p 8000:8000/udp \
+	  -p 8443:443 \
+	  -p 8554:554 \
+	  -p 9000:9000/udp \
+	  -p 10000:10000 \
+	  -p 10000:10000/udp \
+	  -p 28042:80 \
+	  docker.1ms.run/zlmediakit/zlmediakit:master
 
 
 
